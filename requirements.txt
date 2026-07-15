@@ -122,7 +122,6 @@ notebook==7.6.0
 notebook_shim==0.2.4
 numpy==2.4.6
 oauthlib==3.3.1
-ollama==0.6.2
 onnxruntime==1.27.0
 openai==2.45.0
 opentelemetry-api==1.43.0
@@ -163,7 +162,6 @@ python-dateutil==2.9.0.post0
 python-dotenv==1.2.2
 python-json-logger==4.1.0
 python-multipart==0.0.32
-pywinpty==3.0.5
 PyYAML==6.0.3
 pyzmq==27.1.0
 rank-bm25==0.2.2
