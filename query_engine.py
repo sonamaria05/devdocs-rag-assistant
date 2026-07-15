@@ -20,7 +20,8 @@ from llama_index.core.retrievers import QueryFusionRetriever
 from llama_index.retrievers.bm25 import BM25Retriever
 from llama_index.vector_stores.chroma import ChromaVectorStore
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.llms.ollama import Ollama
+from llama_index.llms.google_genai import GoogleGenAI
+import streamlit as st
 from llama_index.core.query_engine import RetrieverQueryEngine
 
 STORAGE_DIR = "storage"
@@ -32,7 +33,7 @@ DATA_DIRS = [
 ]
 
 EMBED_MODEL_NAME = "BAAI/bge-small-en-v1.5"
-OLLAMA_MODEL_NAME = "llama3.2:3b"
+GEMINI_MODEL = "gemini-2.5-flash"
 
 TOP_K = 5
 
@@ -55,10 +56,9 @@ def load_query_engine():
 
     Settings.embed_model = embed_model
 
-    llm = Ollama(
-    model=OLLAMA_MODEL_NAME,
-    request_timeout=120.0,
-    context_window=2048,
+    llm = GoogleGenAI(
+    model=GEMINI_MODEL,
+    api_key=st.secrets["GOOGLE_API_KEY"],
     )
 
     Settings.llm = llm

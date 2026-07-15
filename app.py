@@ -70,9 +70,7 @@ with st.sidebar:
 
     st.divider()
     st.caption(
-        "Built as a local RAG (Retrieval-Augmented Generation) demo using "
-        "ChromaDB, hybrid vector + keyword search, and a local Ollama model. "
-        "No cloud API calls."
+        "Built using Streamlit, ChromaDB, Hybrid Retrieval (Vector + BM25), LlamaIndex and Google Gemini."
     )
 
 # ---------- Load the query engine once, with a clear error if it fails ----------
@@ -81,18 +79,17 @@ def get_query_engine():
     return load_query_engine()
 
 try:
-    with st.spinner("Loading local model and knowledge base... (first load takes longest)"):
+    with st.spinner("Loading AI assistant... (first load takes longest)"):
         query_engine = get_query_engine()
     engine_ready = True
 except Exception as e:
     engine_ready = False
     st.error(
-        "Couldn't load the assistant. This usually means Ollama isn't running.\n\n"
+        "Couldn't load the assistant.\n\n"
         f"Details: {e}"
     )
     st.info(
-        "Fix: open the Ollama app (check your system tray), then refresh this page. "
-        "You can verify Ollama is working by running `ollama list` in a terminal."
+        "Please verify your Google API key in Streamlit Secrets."
     )
 
 # ---------- Chat state ----------
@@ -123,7 +120,7 @@ if question and engine_ready:
 
     with st.chat_message("assistant"):
         try:
-            with st.spinner("Thinking... (local model, may take 10-60 seconds)"):
+            with st.spinner("Thinking..."):
                 answer, sources = ask(query_engine, question)
 
             st.markdown(answer)
