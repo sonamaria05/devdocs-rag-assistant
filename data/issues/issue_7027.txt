@@ -1,0 +1,15 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7027
+ISSUE_NUMBER: 7027
+
+TITLE: <spam>
+
+BODY:
+@ziavai777 
+
+_Originally posted by @ziavai777 in https://github.com/psf/requests/issues/7022#issuecomment-3257584392_
+
+TOP_COMMENT:
+> @ziavai777 
+> 
+> _Originally posted by @ziavai777 in https://github.com/psf/requests/issues/7022#issuecomment-3257584392_
+

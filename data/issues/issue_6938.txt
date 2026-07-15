@@ -1,0 +1,93 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6938
+ISSUE_NUMBER: 6938
+
+TITLE: Bug: URL parameters lost when hash fragment exists
+
+BODY:
+## 问题描述  
+URL中包含`#`时，`?`后的查询参数被错误丢弃  
+
+## 复现步骤  
+```python
+import requests
+r = requests.get("http://example.com?key=value#fragment")
+print(r.url)  # 实际输出：http://example.com/
+
+TOP_COMMENT:
+```
+print(r.request.url)
+```
+
+Here's some examples of this working as intended:
+
+Simple local server:
+
+```golang
+package main
+
+import (
+	"encoding/json"
+	"log/slog"
+	"net/http"
+)
+
+func main() {
+	http.HandleFunc("/get", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		logger := slog.With(
+			"route",
+			"/get",
+			"url",
+			r.URL.String(),
+			"method",
+			r.Method,
+			"header",
+			r.Header.Clone(),
+			"query",
+			r.PostForm,
+		)
+		logger.Info("got request")
+		e := json.NewEncoder(w)
+		err := e.Encode(map[string]any{
+			"url":    r.URL.String(),
+			"method": r.Method,
+			"header": r.Header.Clone(),
+			"query":  r.PostForm,
+		})
+		logger.With("encoding_err", err).Info("finished response")
+	})
+	http.ListenAndServe(":8080", nil)
+}
+```
+
+```py
+❯ python
+Python 3.13.2 (main, Feb  4 2025, 00:00:00) [GCC 14.2.1 20250110 (Red Hat 14.2.1-7)] on linux
+Type "help", "copyright", "credits" or "license" for more information.
+>>> import requests
+>>> requests.__version__
+>>> requests.__version__
+'2.32.3'
+>>> requests.get('https://httpbin.org/get?a=b')
+<Response [200]>
+>>> _.json()
+{'args': {'a': 'b'}, 'headers': {'Accept': '*/*', 'Accept-Encoding': 'gzip, deflate', 'Host': 'httpbin.org', 'User-Agent': 'python-requests/2.32.3', 'X-Amzn-Trace-Id': 'Root=1-680d91fd-4b87e77826d59ba703d891d1'}, 'origin': '184.97.41.154', 'url': 'https://httpbin.org/get?a=b'}
+>>> requests.get('https://httpbin.org/get?a=b#frag').json()
+{'args': {'a': 'b'}, 'headers': {'Accept': '*/*', 'Accept-Encoding': 'gzip, deflate', 'Host': 'httpbin.org', 'User-Agent': 'python-requests/2.32.3', 'X-Amzn-Trace-Id': 'Root=1-680d920c-117389b3030f6b5a42d23ab0'}, 'origin': '184.97.41.154', 'url': 'https://httpbin.org/get?a=b'}
+>>> requests.get('http://localhost:8080/get?a=b#frag').json()
+{'header': {'Accept': ['*/*'], 'Accept-Encoding': ['gzip, deflate'], 'Connection': ['keep-alive'], 'User-Agent': ['python-requests/2.32.3']}, 'method': 'GET', 'query': None, 'url': '/get?a=b'}
+>>> i = requests.get('http://localhost:8080/get?a=b#frag')
+>>> i.request
+<PreparedRequest [GET]>
+>>> i.request.url
+'http://localhost:8080/get?a=b#frag'
+>>> i.url
+'http://localhost:8080/get?a=b#frag'
+>>> r = requests.get('https://httpbin.org/get?a=b#frag')
+>>> r.request.url
+'https://httpbin.org/get?a=b#frag'
+>>> r.url
+'https://httpbin.org/get?a=b#frag'
+```
+
+Now, note that in both server cases `#frag` is missing from the server URL. That's because while fragments exist, most server implementations completely ignore them as they are there purely for browsers. This is well documented and a search brings up several links, the first of which is [this](https://stackoverflow.com/a/25489996) one.

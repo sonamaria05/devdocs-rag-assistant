@@ -1,0 +1,9 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7116
+ISSUE_NUMBER: 7116
+
+TITLE: <spam>
+
+BODY:
+App crashes on timeout
+
+TOP_COMMENT:

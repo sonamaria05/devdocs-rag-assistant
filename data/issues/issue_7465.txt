@@ -1,0 +1,121 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7465
+ISSUE_NUMBER: 7465
+
+TITLE: requests work when debugging (DAP, Neovim, debugpy) but not from commandline
+
+BODY:
+<!-- Summary. -->
+I have a simple program consisting of three requests: 1 for authentication and two for downloading a CSV. When I run the program in my debugger consisting of Debugpy in Neovim (without breakpoints), the CSV is saved correctly. Running the program from the commandline the response doesn't contain the CSV (but some placeholder HTML).
+I host the endpoint myself, so you don't have access. I am aware that this might prevent finding the issue.
+
+## Expected Result
+
+The CSV is downloaded in both cases, especially when running from the commandline, correctly.
+
+## Actual Result
+
+The CSV is not downloaded correctly when running from the commandline but when running in the debugger.
+
+## Reproduction Steps
+
+```python
+import datetime
+from pathlib import Path
+import requests
+
+def get_analytics(  # noqa: PLR0913
+    self,
+    start_date: datetime.date,
+    end_date: datetime.date,
+    cpi: str,
+    activities: str = '1',
+    persons: str = '1',
+    tag: str = '',
+    billable: str = '',
+):
+    payload = {
+        'username': self.__username,
+        'password': self.__password,
+        'remember_me': 'on',
+    }
+    session = requests.Session()
+    response = session.post('url_you_cant_access_1', data=payload, allow_redirects=True)
+    response.raise_for_status()
+    payload = {
+        'periodFilter.start': start_date.strftime('%d.%m.%Y'),
+        'periodFilter.stop': end_date.strftime('%d.%m.%Y'),
+        'timeTrackables': cpi,
+        '_timeTrackableFilter.activities': activities,
+        '_persons': persons,
+        'tagFilter.tag': tag,
+        'timeTrackableFilter.billable': billable,
+    }
+    # Server will cache data in `payload`
+    response = session.post(
+        'url_you_cant_access_2',
+        data=payload,
+        allow_redirects=True,
+    )
+
+    # Retrieve data as file (based on server site cached data)
+    response = session.get(
+        'url_you_cant_access_3',
+        allow_redirects=True,
+    )
+
+    # Create downloads/ folder (if not there yet) to save exported/downloaded files from AskDante
+    (docs := Path('./downloads/')).mkdir(exist_ok=True)
+    (docs / f'{cpi}_{start_date}_{end_date}.csv').write_bytes(response.content)
+```
+
+## System Information
+
+    $ python -m requests.help
+
+```json
+{
+  "chardet": {
+    "version": null
+  },
+  "charset_normalizer": {
+    "version": "3.4.7"
+  },
+  "cryptography": {
+    "version": ""
+  },
+  "idna": {
+    "version": "3.14"
+  },
+  "implementation": {
+    "name": "CPython",
+    "version": "3.12.3"
+  },
+  "platform": {
+    "release": "11",
+    "system": "Windows"
+  },
+  "pyOpenSSL": {
+    "openssl_version": "",
+    "version": null
+  },
+  "requests": {
+    "version": "2.34.2"
+  },
+  "system_ssl": {
+    "version": "300000d0"
+  },
+  "urllib3": {
+    "version": "2.7.0"
+  },
+  "using_charset_normalizer": true,
+  "using_pyopenssl": false
+}
+```
+
+<!-- This command is only available on Requests v2.16.4 and greater. Otherwise,
+please provide some basic information about your system (Python version,
+operating system, &c). -->
+
+
+TOP_COMMENT:
+Creating the issue opened the for hours closed bottle. Error found. I am sorry to occupied your time. The cause was that the Debugger substitutes the environment variable `USERNAME` which was used to fill `self.__username`.

@@ -1,0 +1,23 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7462
+ISSUE_NUMBER: 7462
+
+TITLE: Clarify contributor guidance location for first-time contributors
+
+BODY:
+While exploring the Requests repository as a first-time contributor, I initially attempted to access a CONTRIBUTING.md file from the repository root and encountered a 404 page before later locating the contribution guide under .github/CONTRIBUTING.md.
+
+Because contributor guidance is commonly expected at the repository root, new contributors manually browsing the repository may have difficulty locating onboarding documentation during initial setup and contribution exploration.
+
+Adding a clearer reference to the contribution guide from the main README or repository overview could help reduce onboarding confusion for first-time contributors.
+
+
+TOP_COMMENT:
+The sidebar highlights "Contributing" which links to https://github.com/psf/requests?tab=contributing-ov-file#readme which shows the `.github/CONTRIBUTING.md` in the README section 
+
+<img width="1525" height="1345" alt="Image" src="https://github.com/user-attachments/assets/289b6a4d-7323-4f00-a66a-71175508b347" /> 
+
+Which is the same content as going to `.github/CONTRIBUTING.md`. 
+
+<img width="1641" height="1459" alt="Image" src="https://github.com/user-attachments/assets/6d5add8a-357a-44aa-b1a0-40dc98afd08e" />
+
+I don't know why you're browsing to that file directly if you're exploring it and viewing it in a browser.

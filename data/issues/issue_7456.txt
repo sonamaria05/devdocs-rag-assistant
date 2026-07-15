@@ -1,0 +1,39 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7456
+ISSUE_NUMBER: 7456
+
+TITLE: typing.get_type_hints() fails on Response, PreparedRequest, and Request after 2.34.0
+
+BODY:
+When preparing an update to 2.34.2 in Fedora Linux, I've found what I think is a bug in requests.
+
+Since 2.34.0, calling typing.get_type_hints() on any of the three public model classes — or on any subclass of them — raises a NameError at runtime. The minimal reproducer is:
+
+```python
+import typing
+from requests import Response
+typing.get_type_hints(Response)
+# NameError: name 'RequestsCookieJar' is not defined
+```
+
+The same failure occurs for Request and PreparedRequest.
+
+The 2.34.0 inline typing work introduced three things to models.py simultaneously that interact badly:
+
+1. from `__future__` import annotations (PEP 563) — all annotations are now stored as strings instead of being evaluated eagerly.
+2. Class-level annotations on the model classes that reference RequestsCookieJar, CookieJar, and HTTPAdapter:
+  - Request.cookies: RequestsCookieJar | CookieJar | dict[str, str] | None
+  - PreparedRequest._cookies: RequestsCookieJar | CookieJar | None
+  - Response.cookies: RequestsCookieJar
+  - Response.connection: HTTPAdapter
+3. All three of those names (RequestsCookieJar, CookieJar, HTTPAdapter) are imported only inside if TYPE_CHECKING: — so they are absent from the module's runtime namespace.
+
+When typing.get_type_hints() is called on any of these classes, it evaluates the stored annotation strings in requests.models's runtime globals. The names are not there, so a NameError is raised.
+
+Note that sessions.py gets this right: it imports RequestsCookieJar unconditionally (not under TYPE_CHECKING), so get_type_hints(Session) works correctly. models.py needs to do the same.
+
+Any library that subclasses Response, PreparedRequest, or Request and uses a tool that calls get_type_hints() — such as attrs.resolve_types() (used by cattrs for serialization) — is broken. A confirmed real-world case is requests-cache + requests-ratelimiter: caching any response fails with the NameError because cattrs calls resolve_types(CachedResponse) when building the unstructuring function for a class that inherits from Response.
+
+TOP_COMMENT:
+> Note that sessions.py gets this right: it imports RequestsCookieJar unconditionally (not under TYPE_CHECKING), so get_type_hints(Session) works correctly. models.py needs to do the same.
+
+That's because it's actually used in that module. It's not actually used in models.py

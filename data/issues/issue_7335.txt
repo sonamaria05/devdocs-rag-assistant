@@ -1,0 +1,73 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7335
+ISSUE_NUMBER: 7335
+
+TITLE: `check_header_validity` does not reject null bytes and ASCII control characters in header names and values
+
+BODY:
+
+**Summary:**
+`check_header_validity` in `requests/utils.py` silently accepts null bytes (`\x00`) and other ASCII control characters (`\x01`–`\x1f`, `\x7f`) in both header names and values. RFC 7230 Section 3.2.6 forbids these characters in header fields. Only `\r` and `\n` are currently caught.
+
+
+**Expected Result:**
+`check_header_validity` should raise `InvalidHeader` for any header name or value containing null bytes or ASCII control characters, consistent with how `\r` and `\n` are already handled.
+
+
+**Actual Result:**
+```python
+from requests.utils import check_header_validity
+check_header_validity(('X-Test', 'val\x00ue'))   # no error raised
+check_header_validity(('X-Test', 'val\x01ue'))   # no error raised
+check_header_validity(('X-Test\x00', 'value'))   # no error raised
+```
+
+
+**Reproduction Steps:**
+```python
+from requests.utils import check_header_validity
+from requests.exceptions import InvalidHeader
+
+# All of these should raise InvalidHeader but do not:
+check_header_validity(('X-Test', 'val\x00ue'))
+check_header_validity(('X-Test', '\x01value'))
+check_header_validity(('X-Test', 'value\x7f'))
+check_header_validity(('X-Test\x00', 'value'))
+
+# These correctly raise InvalidHeader:
+# check_header_validity(('X-Test', 'val\nue'))   # blocked
+# check_header_validity(('X-Test', 'val\rue'))   # blocked
+```
+
+
+**System Information:**
+```bash
+$ python -m requests.help
+```
+
+
+
+TOP_COMMENT:
+﻿Confirmed. RFC 7230 Section 3.2.6 defines valid header field characters as VCHAR (visible ASCII, `\x21`-`\x7e`) plus obs-text. Null bytes (`\x00`) and ASCII control characters (`\x01`-`\x1f`, `\x7f`) are explicitly forbidden in both header names and values — they can lead to header injection attacks or silent truncation by intermediate proxies.
+
+The current regex in `requests/utils.py` only catches `\r` and `\n`:
+```python
+# Current (incomplete)
+_CLEAN_HEADER_REGEX_BYTE = re.compile(b"^\S[^\r\n]*$|^$")
+_CLEAN_HEADER_REGEX_STR  = re.compile(r"^\S[^\r\n]*$|^$")
+```
+
+The fix is to extend the rejected character set to cover all ASCII control chars and NUL:
+```python
+# Fixed — rejects \x00-\x1f and \x7f
+_CLEAN_HEADER_REGEX_BYTE = re.compile(b"^[\x20-\x7e\x80-\xff]*$|^$")
+_CLEAN_HEADER_REGEX_STR  = re.compile(r"^[\x20-\x7e\x80-\xff]*$|^$")
+```
+
+Or equivalently using a negative character class:
+```python
+_CLEAN_HEADER_REGEX_STR = re.compile(r"^[^\x00-\x1f\x7f]*$")
+```
+
+Header names additionally must not contain separators (`()<>@,;:\"/[]?={} \t`), but fixing the control character gap is the higher-priority security issue.
+
+This is also worth checking against `urllib3`'s `_validate_header_parts()` since requests delegates actual socket writes there — a defense-in-depth fix in requests is still worthwhile so it fails before the network layer.

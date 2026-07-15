@@ -1,0 +1,124 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7271
+ISSUE_NUMBER: 7271
+
+TITLE: RFC: Adding inline type annotations to Requests
+
+BODY:
+> [!IMPORTANT]
+> **Before reporting new issues,** be sure to check [this comment](https://github.com/psf/requests/issues/7271#issuecomment-4424268705) to see if your problem is already being addressed.
+
+## Motivation
+
+Requests has notably been without inline type annotations since type hints entered the Python ecosystem. We've had aspirations of bringing Requests up to par with community standards for a few years but have been unable to properly express the typing contract. This change doesn't solve all of those gaps, but does make progress towards that goal.
+
+The maintainers of typeshed have provided an incredibly useful alternative for Requests typing for quite a while. There are some limitations of type stubs that can't fully express the Requests API though. Cases like `iter_content` having different return typing based on input, or PreparedRequests needing to be state checked can't be easily expressed. Inline annotations let us own the type contract alongside the code and should help drive better development decisions in the future.
+
+For most use cases, the public API should be accurately typed. There are some internals that are currently suppressed because they need discussion, but the package passes pyright strict mode without errors. We've flagged where the sharp edges are and can refine those over time.
+
+The main goal is to start this migration with community input to make sure we're covering all usage. The "magic" of Requests is that it's very flexible, which also means people use it in creative ways the maintainers don't always anticipate. We want to identify those edge cases early in this process before the types ship in a release.
+
+## What's changed
+
+- Every class, function, method, and module-level variable in `src/requests/` is annotated
+- No public API changes
+- Passes typechecking with pyright strict mode
+- New internal `_types.py` module for shared type aliases and Protocols
+- `from __future__ import annotations` applied everywhere
+- There are some minor bug fixes included, but they address legitimate defects in Requests that resulted in unhandled runtime exceptions.
+
+## Design philosophy
+
+**Types should describe the code, not change behavior.** This was the primary goal in this process, not adding new constraints.
+
+Where typing forced a choice between runtime strictness and backward compatibility, we chose backward compatibility. That's the lens I'd view this through when things may differ from expectations.
+
+## How to test
+
+Install from the branch:
+
+```
+python -m pip install git+https://github.com/psf/requests.git@inline_types_rfc
+```
+
+or
+
+```
+uv pip install git+https://github.com/psf/requests.git@inline_types_rfc
+```
+
+Then:
+
+- Run your existing test suite
+- Run pyright or mypy against your code that uses Requests
+- Try your usual Requests patterns and see if anything doesn't typecheck
+
+## What feedback we're looking for
+
+> [!IMPORTANT]
+> We want feedback from people who actively maintain projects that depend on Requests or use it heavily. Please share your real experience testing this against your code.
+>
+> Comments that are clearly AI-generated will be hidden or removed. This is a library written "for Humans". The conversation is between maintainers and users, not a prompt.
+
+If you do find issues, we want to hear about it. Specifically:
+
+- **Compatibility**: Does this break anything in your project? Especially if you're doing something unusual with Requests internals.
+- **Type accuracy**: Do the types match how you actually use the API? Are return types too narrow or too wide?
+- **Missing coverage**: Is there a pattern you use that we're not covering?
+
+We're not looking for style opinions on the annotations themselves or nitpicks on suppression comments. Those are tracked on the PR.
+
+## Known limitations
+
+- **`str | bytes` URL handling**: Requests has historically accepted both `str` and `bytes` for URLs. The typing currently declares `str` only. This is a known gap we're still working through.
+- **urllib3 stub gaps**: Some `type: ignore` comments exist because urllib3's type stubs don't fully cover all the methods we use.
+- **Optional dependency typing**: chardet/charset_normalizer detection is imperfect under strict mode since these are optional imports.
+- **`RequestsCookieJar` and `MutableMapping`**: The RequestsCookieJar's conformance to `MutableMapping` has some known mismatches (extended method signatures, `__iter__` yielding `Cookie` objects instead of strings) that date back to when the class was first written against the Python 2.6 ABC contract. The current types don't fix that, but should be clearer about what the class does. Future work may be able to refine this further.
+
+For more details and rationale, see the [PR](https://github.com/psf/requests/pull/7272).
+
+TOP_COMMENT:
+Thanks for the efforts of adding inline type annotations.
+
+Here are some issues I've encountered after installing `requests` from its `inline_types_rfc` git branch and removing `types-requests` from my Python environment while using both mypy and ty in my project. I'm including suff that's already listed in the known issues above.
+
+- `Response.status_code` is annotated as [`int | None`](https://github.com/psf/requests/blob/781cabaf83a6fb609606b77f30728e854945e297/src/requests/models.py#L724), whereas [typeshed simply annotates it as `int`](https://github.com/python/typeshed/blob/1bf663e7491e599f6d0ad8fc9338bc42214176ed/stubs/requests/requests/models.pyi#L120). With `None` included in a type union, this introduces several typing issues in trivial code snippets:
+
+  > error[unsupported-operator] Operator `>=` is not supported between objects of type `int | None` and `Literal[400]`
+
+  ```py
+  res = session.get(...)
+  if 400 <= res.status_code < 500: ...
+  ```
+
+  Does it make sense annotating it as `int | None` just because it's initialized as `None`?
+
+- `Session.request()` and the various HTTP-verb methods (get, post, head, options, delete, put, patch) all differ from typeshed's definitions. Since my project extends `Session.request()` and the various methods, this causes compatibility issues, but I hadn't had a deeper look at the exact changes yet
+  - https://github.com/psf/requests/blob/781cabaf83a6fb609606b77f30728e854945e297/src/requests/sessions.py#L562-L580
+  - https://github.com/python/typeshed/blob/1bf663e7491e599f6d0ad8fc9338bc42214176ed/stubs/requests/requests/sessions.pyi#L138-L156
+
+- `Session.headers` is [not a `MutableMapping`](https://github.com/psf/requests/blob/781cabaf83a6fb609606b77f30728e854945e297/src/requests/sessions.py#L419) ([unlike typeshed](https://github.com/python/typeshed/blob/1bf663e7491e599f6d0ad8fc9338bc42214176ed/stubs/requests/requests/sessions.pyi#L119)), leading to typing issues when trying to set the attribute directly (e.g. `session.headers = {}`)
+
+- `Response.iter_lines` str/bytes overload issue:
+  - https://github.com/psf/requests/blob/781cabaf83a6fb609606b77f30728e854945e297/src/requests/models.py#L959-L979
+  - https://github.com/python/typeshed/blob/1bf663e7491e599f6d0ad8fc9338bc42214176ed/stubs/requests/requests/models.pyi#L148-L150
+
+  > error[invalid-assignment] Object of type `filter[str | bytes]` is not assignable to `Iterator[str]`
+
+  ```py
+  lines: Iterator[str]
+  lines = iter(filter(bool, res.iter_lines(decode_unicode=True)))
+  ```
+
+- `requests.compat.chardet` typing issues: we have a compatibility import for charset_normalizer, based on what requests imports, like this:
+  ```py
+  try:
+      from requests.compat import chardet as charset_normalizer  # type: ignore
+  except ImportError:  # pragma: no cover
+      import charset_normalizer
+
+  detect_encoding = charset_normalizer.detect
+  ```
+
+  This now results in ty emitting this error:
+
+  > error[unresolved-attribute] Attribute `detect` is not defined on `None` in union `ModuleType | None`

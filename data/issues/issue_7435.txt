@@ -1,0 +1,10 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7435
+ISSUE_NUMBER: 7435
+
+TITLE: wafid.com Medical Centre select appointment system?
+
+BODY:
+How do I select a medical center from the wafid book appointment page and book the appointment url? Can you explain to me a request system or a way to select a medical center? https://wafid.com/en/book-appointment/
+
+TOP_COMMENT:
+Please stop spamming. Your issue is not related to the project.

@@ -1,0 +1,29 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7359
+ISSUE_NUMBER: 7359
+
+TITLE: [Docs] Sidebar is hidden in mobile layout
+
+BODY:
+## Problem Description
+
+Theoretically, for documentation using the [alabaster](https://github.com/sphinx-doc/alabaster) theme, the sidebar content should appear at either the **very top** or the **very bottom** in a mobile layout. For example:
+
+- https://alabaster.readthedocs.io/
+- https://docs.kernel.org/
+- https://www.writethedocs.org/
+
+However, I noticed that the current Requests documentation fails to display sidebar content in its mobile layout.
+
+Based on a preliminary investigation, this issue seems to be caused by modifications to `sphinxsidebar` within the current `custom.css`:
+
+https://github.com/psf/requests/blob/4b0b1a3e9f2fc21b9dcd8b906f2ff02645aa697e/docs/_static/custom.css#L9-L13
+
+The simplest fix is to delete the following line:
+
+```
+  div.sphinxsidebar {display: none;}
+```
+
+
+TOP_COMMENT:
+Thanks for reporting this, @hwhsu1231. The navigation story on Alabaster isn't great. I don't think we intend to move themes right now but we can add nav back to the bottom. The main issue is it grows significantly on deeper pages. Given it's at the bottom of the page rather than the top, some navigation is probably better than no navigation.

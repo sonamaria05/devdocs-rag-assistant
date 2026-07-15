@@ -1,0 +1,35 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7358
+ISSUE_NUMBER: 7358
+
+TITLE: <spam>
+
+BODY:
+## Summary
+
+We ran [HefestoAI](https://github.com/artvepa80/Agents-Hefesto) (deterministic static analysis, no AI/LLM) against Requests (48 files). The codebase is remarkably clean — only one finding in core code worth noting.
+
+## Finding
+
+### Session lifecycle — `requests/adapters.py:645`
+
+`urlopen()` return value assigned to `resp` without context manager or explicit `.close()`. Potential connection leak if the response is not fully consumed.
+
+This is a minor finding — urllib3's connection pooling likely handles cleanup. Noted for completeness.
+
+## What we didn't find
+
+For the most downloaded Python package in history, this is worth saying: Requests is exceptionally well-maintained. Our full scan at severity LOW produced only code style findings (complexity, function length) beyond this single reliability observation. Zero security findings in core code.
+
+## Reproduction
+
+```bash
+pip install hefesto-ai
+git clone --depth 1 https://github.com/psf/requests.git
+hefesto analyze requests/ --severity LOW
+```
+
+## About
+
+[HefestoAI](https://github.com/artvepa80/Agents-Hefesto) is an open-source (MIT) deterministic code quality and security analyzer. Sometimes the most useful finding is confirmation that a codebase is clean.
+
+TOP_COMMENT:

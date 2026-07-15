@@ -1,0 +1,9 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6120
+ISSUE_NUMBER: 6120
+
+TITLE: New exception when redirect url is invalid
+
+BODY:
+Currently when redirect response with invalid redirect URL is returned, we receive the same error (`InvalidURL, InvalidSchema, LocationParseError`) as when passing wrong URL that is used for first request in chain. It would be good to have those cases separated (e.g. to try fix it in custom way)
+
+TOP_COMMENT:

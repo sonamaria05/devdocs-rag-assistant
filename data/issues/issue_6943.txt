@@ -1,0 +1,142 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6943
+ISSUE_NUMBER: 6943
+
+TITLE: Error de red o descarga: ('Connection broken: IncompleteRead (ayuda no puedo descargar .zip de copernicus)  thanks!
+
+BODY:
+import requests
+import pandas as pd
+import geopandas as gpd
+from shapely.geometry import shape
+from requests.exceptions import RequestException
+import time
+
+# Credenciales
+copernicus_user = "usuario_name"
+copernicus_password = "password"
+client_id = "cdse-public"
+
+# Área de interés (WKT)
+ft = "POLYGON((-6.305113 37.195728, -6.305113 37.205728, -6.295113 37.205728, -6.295113 37.195728, -6.305113 37.195728))"
+
+# Colección y fechas
+data_collection = "SENTINEL-2"
+start_date = "2025-04-24"
+end_date = "2025-04-25"
+
+# Tile específico a descargar
+tile_to_download = "S2B_MSIL2A_20250425T110619_N0511_R137_T29SQB_20250425T140306.SAFE"
+
+# Función para obtener tokens
+def get_tokens(username=None, password=None, refresh_token=None):
+    url = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
+    headers = {'Content-Type': 'application/x-www-form-urlencoded'}
+
+    if refresh_token:
+        data = {
+            "grant_type": "refresh_token",
+            "refresh_token": refresh_token,
+            "client_id": client_id
+        }
+    else:
+        data = {
+            "grant_type": "password",
+            "username": username,
+            "password": password,
+            "client_id": client_id
+        }
+
+    r = requests.post(url, headers=headers, data=data)
+    r.raise_for_status()
+    token_json = r.json()
+    return token_json["access_token"], token_json.get("refresh_token")
+
+# Obtener tokens inicialmente
+try:
+    access_token, refresh_token = get_tokens(username=copernicus_user, password=copernicus_password)
+except Exception as e:
+    print("❌ Error autenticando:", e)
+    exit()
+
+# Consultar catálogo
+print("🔎 Consultando catálogo...")
+catalog_url = (
+    f"https://catalogue.dataspace.copernicus.eu/odata/v1/Products?"
+    f"$filter=Collection/Name eq '{data_collection}' and "
+    f"OData.CSC.Intersects(area=geography'SRID=4326;{ft}') and "
+    f"ContentDate/Start ge {start_date}T00:00:00.000Z and "
+    f"ContentDate/Start le {end_date}T23:59:59.999Z&$count=True&$top=1000"
+)
+
+response = requests.get(catalog_url)
+products = response.json().get("value", [])
+
+if not products:
+    print("⚠️ No se encontraron productos.")
+    exit()
+
+# Procesar productos
+df = pd.DataFrame(products)
+df["geometry"] = df["GeoFootprint"].apply(shape)
+gdf = gpd.GeoDataFrame(df, geometry="geometry")
+gdf = gdf[~gdf["Name"].str.contains("L1C")]  # Solo L2A
+
+print(f"📦 Total escenas L2A encontradas: {len(gdf)}")
+for name in gdf["Name"]:
+    print(" -", name)
+
+# Filtrar tile deseado
+tile = gdf[gdf["Name"] == tile_to_download]
+
+if tile.empty:
+    print(f"⚠️ Tile no encontrado: {tile_to_download}")
+    exit()
+
+row = tile.iloc[0]
+session = requests.Session()
+session.headers.update({"Authorization": f"Bearer {access_token}"})
+
+# Iniciar descarga
+try:
+    print(f"\n⬇️ Descargando: {row['Name']}")
+    url = f"https://catalogue.dataspace.copernicus.eu/odata/v1/Products({row['Id']})/$value"
+    response = session.get(url, allow_redirects=False)
+
+    # Seguir redirecciones
+    while response.status_code in (301, 302, 303, 307):
+        url = response.headers["Location"]
+        response = session.get(url, allow_redirects=False)
+
+    # Si el token ha vencido, intentar renovarlo
+    if response.status_code == 401 and refresh_token:
+        print("🔁 Token vencido, renovando...")
+        try:
+            access_token, refresh_token = get_tokens(refresh_token=refresh_token)
+            session.headers.update({"Authorization": f"Bearer {access_token}"})
+            response = session.get(url, allow_redirects=False)
+            while response.status_code in (301, 302, 303, 307):
+                url = response.headers["Location"]
+                response = session.get(url, allow_redirects=False)
+        except Exception as e:
+            print("❌ Error al renovar el token:", e)
+            exit()
+
+    # Descargar archivo final
+    file = session.get(url, verify=False, stream=True)
+    file.raise_for_status()
+
+    filename = f"{row['Name']}.zip"
+    with open(filename, "wb") as f:
+        for chunk in file.iter_content(chunk_size=1024 * 1024):  # 1 MB
+            if chunk:
+                f.write(chunk)
+
+    print(f"✅ Descarga completa: {filename}")
+
+except RequestException as e:
+    print("❌ Error de red o descarga:", e)
+except Exception as e:
+    print("❌ Error inesperado:", e)
+
+
+TOP_COMMENT:

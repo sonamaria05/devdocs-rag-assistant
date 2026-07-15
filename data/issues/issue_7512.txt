@@ -1,0 +1,12 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7512
+ISSUE_NUMBER: 7512
+
+TITLE: <spam>
+
+BODY:
+Automated audit by Truth Auditor found 2 potential mismatches between README claims and actual code.
+
+Audited by [Truth Auditor](https://github.com/shunfeng8421/truth-auditor) — 0 LLM tokens
+
+TOP_COMMENT:
+spam

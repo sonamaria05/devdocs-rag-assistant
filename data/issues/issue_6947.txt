@@ -1,0 +1,49 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6947
+ISSUE_NUMBER: 6947
+
+TITLE: verify=False crashes on py3.13 on windows (FileNotFoundError)
+
+BODY:
+I have a tests where I do `self._session.verify = False` to my requests session, it fails:
+
+```
+src\ansys\simai\core\api\mixin.py:99: in _get
+    return self._request("GET", url, *args, **kwargs)
+src\ansys\simai\core\api\mixin.py:149: in _request
+    self._session.request(method, full_url, *args, **kwargs),
+.venv\Lib\site-packages\requests\sessions.py:589: in request
+    resp = self.send(prep, **send_kwargs)
+.venv\Lib\site-packages\requests\sessions.py:746: in send
+    r.content
+.venv\Lib\site-packages\requests\models.py:902: in content
+    self._content = b"".join(self.iter_content(CONTENT_CHUNK_SIZE)) or b""
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def generate():
+        # Special case for urllib3.
+        if hasattr(self.raw, "stream"):
+            try:
+                yield from self.raw.stream(chunk_size, decode_content=True)
+            except ProtocolError as e:
+>               raise ChunkedEncodingError(e)
+E               requests.exceptions.ChunkedEncodingError: ("Connection broken: FileNotFoundError(2, 'No such file or directory')", FileNotFoundError(2, 'No such file or directory'))
+```
+
+See action run: https://github.com/ansys/pysimai/actions/runs/14931636639/job/41949246539
+See the same test without `self._session.verify = False`: https://github.com/ansys/pysimai/actions/runs/14932156717/job/41951055780
+
+
+## Expected Result
+
+`session.verify = False` works.
+
+## Actual Result
+
+`session.verify = False` causes `FileNotFoundError`.
+
+## Reproduction Steps
+
+TODO (the only windows env I have except github actions is the great windows XP)
+
+TOP_COMMENT:
+https://github.com/ansys/pysimai/blob/main/tests%2Ftest_client_config_tls_ca_bundle.py#L144 is the failing test in question yes? 

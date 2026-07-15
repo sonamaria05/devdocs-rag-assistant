@@ -1,0 +1,130 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6931
+ISSUE_NUMBER: 6931
+
+TITLE: Deadlock with geaddrinfo()
+
+BODY:
+I am using flask app that is served by gunicorn and it has to send requests to third-party APIs, but from time to time I am experiencing deadlocks leading to leaving the gunicorn process in RAM.
+
+For now I am mitigating the issue with sending the IP address of the third-party API server. I observe the issue with python 3.7 (bare metal) and python 3.10 (docker).
+
+When using `dig` all is good and site resolves each time.
+
+One of my services in this app is using socket logging module
+https://docs.python.org/3/library/logging.handlers.html#sockethandler
+
+## Expected Result
+
+Request is sent and response is consumed.
+
+## Actual Result
+Deadlock - dump from py-spy
+```
+Thread 1724128 (idle): "MainThread"
+    getaddrinfo (socket.py:752)
+    create_connection (urllib3/util/connection.py:72)
+    _new_conn (urllib3/connection.py:175)
+    connect (urllib3/connection.py:358)
+    _validate_conn (urllib3/connectionpool.py:1042)
+    _make_request (urllib3/connectionpool.py:386)
+    urlopen (urllib3/connectionpool.py:710)
+    send (requests/adapters.py:499)
+    send (requests/sessions.py:701)
+    request (requests/sessions.py:587)
+    request (requests/api.py:59)
+    post (requests/api.py:115)
+```
+
+## Reproduction Steps
+
+Can't provide exact steps because it happens at random times
+
+## System Information
+
+    $ python -m requests.help
+
+bare metal
+```
+{
+  "chardet": {
+    "version": "3.0.4"
+  },
+  "charset_normalizer": {
+    "version": "3.0.1"
+  },
+  "cryptography": {
+    "version": ""
+  },
+  "idna": {
+    "version": "2.6"
+  },
+  "implementation": {
+    "name": "CPython",
+    "version": "3.7.17"
+  },
+  "platform": {
+    "release": "5.4.0-148-generic",
+    "system": "Linux"
+  },
+  "pyOpenSSL": {
+    "openssl_version": "",
+    "version": null
+  },
+  "requests": {
+    "version": "2.28.2"
+  },
+  "system_ssl": {
+    "version": "1010106f"
+  },
+  "urllib3": {
+    "version": "1.26.14"
+  },
+  "using_charset_normalizer": false,
+  "using_pyopenssl": false
+}
+```
+docker
+```
+{
+  "chardet": {
+    "version": "5.2.0"
+  },
+  "charset_normalizer": {
+    "version": "3.3.2"
+  },
+  "cryptography": {
+    "version": ""
+  },
+  "idna": {
+    "version": "3.7"
+  },
+  "implementation": {
+    "name": "CPython",
+    "version": "3.10.17"
+  },
+  "platform": {
+    "release": "5.15.0-113-generic",
+    "system": "Linux"
+  },
+  "pyOpenSSL": {
+    "openssl_version": "",
+    "version": null
+  },
+  "requests": {
+    "version": "2.32.3"
+  },
+  "system_ssl": {
+    "version": "300000f0"
+  },
+  "urllib3": {
+    "version": "2.4.0"
+  },
+  "using_charset_normalizer": false,
+  "using_pyopenssl": false
+}
+```
+
+TOP_COMMENT:
+could be many problems. have you tried setting a timeout for sending a request? maybe add try-except to handle timeouts 
+
+this just prevents requests from hanging in getaddrinfo

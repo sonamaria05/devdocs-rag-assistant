@@ -1,0 +1,22 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7352
+ISSUE_NUMBER: 7352
+
+TITLE: [Docs] Content in left sidebar cannot be extracted by gettext builder
+
+BODY:
+## Problem Description
+
+The current content in the left sidebar of the Requests documentation:
+
+<img width="600" alt="Image" src="https://github.com/user-attachments/assets/bd317cbb-ca9b-4b1d-9918-67ffe453baf9" />
+
+is generated from `sidebarlogo.html` or `sidebarintro.html`:
+
+https://github.com/psf/requests/blob/ef439eb779c1eba7cbdeeeb302b11e1e061b4b7d/docs/_templates/sidebarintro.html#L12-L34
+
+https://github.com/psf/requests/blob/ef439eb779c1eba7cbdeeeb302b11e1e061b4b7d/docs/_templates/sidebarlogo.html#L6-L29
+
+While the `sphinx-build -b gettext` command can extract translatable strings from `.rst` or `.md` files, strings within Jinja templates cannot be extracted unless it is wrapped in `{{ _('XXX') }}` or `{% trans %}XXX{% endtrans %}`.
+
+TOP_COMMENT:
+Thanks for reporting this, @hwhsu1231! I've added #7354 which should simplify this path and add wrappers for any future i18n work.

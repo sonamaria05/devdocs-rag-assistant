@@ -1,0 +1,15 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6944
+ISSUE_NUMBER: 6944
+
+TITLE: Project Control / Ownership
+
+BODY:
+In light of this tweet (https://x.com/kennethreitz42/status/1919466982467940750):
+
+<img width="602" alt="Image" src="https://github.com/user-attachments/assets/ed8e8541-90fc-4506-aaa8-4aebed881dc1" />
+
+Does Kenneth Reitz have the permissions required to remove this project from GitHub and/or PyPI?
+
+
+TOP_COMMENT:
+Kenneth has not had formal access to Requests on GitHub or PyPI since ~2019.

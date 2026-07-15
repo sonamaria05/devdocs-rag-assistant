@@ -1,0 +1,14 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7558
+ISSUE_NUMBER: 7558
+
+TITLE: Feature Suggestion: Add Native requests.query() Support for HTTP QUERY Method
+
+BODY:
+📋 Summary
+
+Add a top-level .query() method to the requests library (e.g., requests.query()) and a corresponding method on Session objects. This provides native, first-class support for the newly standardized HTTP QUERY method (RFC 10008), removing the need for users to rely on the generic requests.request('QUERY', ...)
+
+
+
+TOP_COMMENT:
+As described in the template, Requests is not accepting feature requests

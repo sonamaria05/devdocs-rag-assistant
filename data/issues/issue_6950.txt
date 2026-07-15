@@ -1,0 +1,89 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6950
+ISSUE_NUMBER: 6950
+
+TITLE: digest  bug
+
+BODY:
+```py
+import requests
+from requests.auth import HTTPDigestAuth
+# 认证凭据
+USERNAME = "Default User"
+PASSWORD = "robotics"
+
+# 创建一个保持会话和Cookies的对象
+session = requests.Session()
+
+# 设置目标URL
+url = "http://127.0.0.1:80/subscription"
+
+# 准备POST数据
+post_data = {
+    "resources": "1",
+    "1":"/rw/panel/ctrlstate",
+    "1-p":"0"
+}
+
+try:
+    # 发送带Digest认证的POST请求
+    post_response = session.post(
+        url,
+        data=post_data,
+        auth=HTTPDigestAuth(USERNAME, PASSWORD)
+    )
+    post_response.raise_for_status()
+
+    print(f"POST响应状态码: {post_response.status_code}")
+    print("POST请求后的Cookies:")
+    print(session.cookies.get_dict())
+    print("\n响应内容:")
+    print(post_response.text)
+    # 发送带相同认证的GET请求
+    get_response = session.get(
+        url,
+        auth=HTTPDigestAuth(USERNAME, PASSWORD)
+    )
+    get_response.raise_for_status()
+
+    print(f"\nGET响应状态码: {get_response.status_code}")
+    print("GET请求后的Cookies:")
+    print(session.cookies.get_dict())
+    print("\n响应内容:")
+    print(get_response.text)
+
+except requests.exceptions.HTTPError as http_err:
+    print(f"HTTP错误发生: {http_err}")
+    if post_response.status_code == 401:
+        print("认证失败，请检查用户名密码")
+except requests.exceptions.RequestException as req_err:
+    print(f"请求异常: {req_err}")
+except Exception as e:
+    print(f"其他错误: {e}")
+```
+
+
+```
+POST状态码: 201
+POST Cookies:
+-http-session-=23::http.session::5ed62c3908feb133b8a771f64e631c5a
+ABBCX=53
+
+POST响应内容:
+<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"> <head> <title>Event</title><base href="http://localhost:80/"/> </head> <body>  <div class="state"><a href="subscription/24" rel="group"></a><a href="ws://localhost:80/poll/24" rel="self"></a><a href="subscription/24?action=show" rel="action"></a> <ul> <li class="pnl-ctrlstate-ev" title="ctrlstate"><a href="/rw/panel/ctrlstate" rel="self"></a><span class="ctrlstate">motoron</span></li>  </ul> </div> </body></html>
+
+GET状态码: 200
+GET Cookies:
+-http-session-=23::http.session::5ed62c3908feb133b8a771f64e631c5a
+ABBCX=54
+
+GET响应内容:
+<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"> <head> <title>Groups</title> <base href="http://localhost:80/subscription/"/></head> <body> <div class="state"><a href="" rel="self"></a><a href="?action=show" rel="action"></a><ul></ul></div></body></html>
+```
+
+
+ABBCX Error
+
+TOP_COMMENT:
+You've pasted code and logs. You haven't explained anything required in the issue template and there's no clear bug here in python-requests.
+
+As such, I'm closing this. Feel free to add additional details if you desire. You can see what is required for a valid bug report in https://raw.githubusercontent.com/psf/requests/refs/heads/main/.github/ISSUE_TEMPLATE/Bug_report.md

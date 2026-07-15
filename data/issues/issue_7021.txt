@@ -1,0 +1,11 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7021
+ISSUE_NUMBER: 7021
+
+TITLE: <spam>
+
+BODY:
+https://github.com/github/docs/blob/copilot%2Ffix-25f9b251-c980-44a4-8435-396c8e724065/contributing%2Fimages%2Fcontribution_cta.png
+
+TOP_COMMENT:
+> https://github.com/github/docs/blob/copilot%2Ffix-25f9b251-c980-44a4-8435-396c8e724065/contributing%2Fimages%2Fcontribution_cta.png
+

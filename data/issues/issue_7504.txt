@@ -1,0 +1,12 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7504
+ISSUE_NUMBER: 7504
+
+TITLE: <spam>
+
+BODY:
+This file is currently minified onto a single line. Please format it with standard JSON indentation/newline to improve readability and reduce noisy diffs for future changes.
+
+_Originally posted by @Copilot in https://github.com/agentsmd/agents.md/pull/200#discussion_r3366141713_
+
+TOP_COMMENT:
+Spam.

@@ -1,0 +1,94 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6578
+ISSUE_NUMBER: 6578
+
+TITLE: Weird behaviour with https and proxy authentication
+
+BODY:
+<!-- Summary. -->
+
+requests.get is getting weird with some combinations of dictionary keys and proxy authentication.
+
+## Expected Result
+```python
+print(requests.get('https://google.com', proxies={"https" : 'https://user:pass@ip:port'}))
+```
+Output:
+`<Response [200]>`
+<!-- What you expected. -->
+
+## Actual Result
+Doesn't run? (Maybe timeout)
+But it somehow fixes itself with these changes
+```python
+print(requests.get('https://google.com', proxies={"http" : 'http://user:pass@ip:port'}))
+```
+
+Output:
+`<Response [200]>`
+<!-- What happened instead. -->
+
+## Reproduction Steps
+
+```python
+import requests
+
+print(requests.get('https://google.com', proxies={"https" : 'https://user:pass@ip:port'}))
+
+print(requests.get('https://google.com', proxies={"http" : 'http://user:pass@ip:port'}))
+```
+
+## System Information
+
+    $ python -m requests.help
+
+```json
+{
+  "chardet": {
+    "version": null
+  },
+  "charset_normalizer": {
+    "version": "2.0.12"
+  },
+  "cryptography": {
+    "version": ""
+  },
+  "idna": {
+    "version": "3.4"
+  },
+  "implementation": {
+    "name": "CPython",
+    "version": "3.10.11"
+  },
+  "platform": {
+    "release": "10",
+    "system": "Windows"
+  },
+  "pyOpenSSL": {
+    "openssl_version": "",
+    "version": null
+  },
+  "requests": {
+    "version": "2.27.1"
+  },
+  "system_ssl": {
+    "version": "1010114f"
+  },
+  "urllib3": {
+    "version": "1.26.9"
+  },
+  "using_charset_normalizer": true,
+  "using_pyopenssl": false
+}
+````
+    $ python --version
+    Python 3.10.11
+
+
+
+<!-- This command is only available on Requests v2.16.4 and greater. Otherwise,
+please provide some basic information about your system (Python version,
+operating system, &c). -->
+
+
+TOP_COMMENT:
+proxies im using are https capable

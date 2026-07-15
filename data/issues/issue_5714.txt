@@ -1,0 +1,98 @@
+SOURCE_URL: https://github.com/psf/requests/issues/5714
+ISSUE_NUMBER: 5714
+
+TITLE: Inconsistent behavior after redirects when passing cookies directly
+
+BODY:
+I have noticed that cookies passed directly (no session) behave strangely. When passed as the `cookie` argument, cookies are persisted after all redirects (even cross-domain and when expired explicitly).  When passed as the `Cookie` header, the header is dropped after any redirect. 
+
+I came across this behavior when discussing the same issue for the `httpx` library (https://github.com/encode/httpx/issues/1404). I do not know whether this behavior is intended. If it is, I would be glad for an explanation behind this design choice.
+
+## Expected Result
+
+I would expect cookies passed as the `cookie` argument to work the same way as if a single-use session was used, and the `Cookie` header to be passed regardless of redirects.
+
+## Actual Result
+
+`cookie` argument cookies are always passed (regardless of being expired or the redirect being cross-domain), while `Cookie` header cookies are always dropped (even on same-domain redirects).
+
+## Reproduction Steps
+
+Server:
+```python
+import flask
+app = flask.Flask(__name__)
+
+@app.route('/r')
+def r():
+    return "yes" if "test" in flask.request.cookies else "no"
+
+@app.route('/same_domain_redirect')
+def same_domain_redirect():
+    return flask.redirect("/r", code=302)
+
+@app.route('/cross_domain_redirect')
+def cross_domain_redirect():
+    return flask.redirect("http://localhost:5000/r", code=302)
+
+@app.route('/same_domain_redirect_expire')
+def same_domain_redirect_expire():
+    resp = flask.redirect("/r", code=302)
+    resp.set_cookie('test', '', expires=0)
+    return resp
+
+if __name__ == '__main__':
+    app.run()
+```
+
+Client:
+```python
+import requests
+
+print(requests.get("http://127.0.0.1:5000/same_domain_redirect", cookies={ "test": "test" }).content)
+print(requests.get("http://127.0.0.1:5000/cross_domain_redirect", cookies={ "test": "test" }).content)
+print(requests.get("http://127.0.0.1:5000/same_domain_redirect_expire", cookies={ "test": "test" }).content)
+print(requests.get("http://127.0.0.1:5000/same_domain_redirect", headers={ "Cookie": "test=test" }).content)
+print(requests.get("http://127.0.0.1:5000/cross_domain_redirect", headers={ "Cookie": "test=test" }).content)
+print(requests.get("http://127.0.0.1:5000/same_domain_redirect_expire", headers={ "Cookie": "test=test" }).content)
+```
+
+## System Information
+```
+{
+  "chardet": {
+    "version": "4.0.0"
+  },
+  "cryptography": {
+    "version": ""
+  },
+  "idna": {
+    "version": "2.10"
+  },
+  "implementation": {
+    "name": "CPython",
+    "version": "3.9.1"
+  },
+  "platform": {
+    "release": "10",
+    "system": "Windows"
+  },
+  "pyOpenSSL": {
+    "openssl_version": "",
+    "version": null
+  },
+  "requests": {
+    "version": "2.25.1"
+  },
+  "system_ssl": {
+    "version": "1010107f"
+  },
+  "urllib3": {
+    "version": "1.26.2"
+  },
+  "using_pyopenssl": false
+}
+```
+
+TOP_COMMENT:
+This is expected behaviour as the `cookies` argument doesn't provide a domain attribute for us to check. I've discouraged this usage in the past and even started building something to make handling cookies (and then passing that to Requests) more sensible (such that it would be harder to do this here) but it's incomplete

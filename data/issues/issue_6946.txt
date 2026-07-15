@@ -1,0 +1,18 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6946
+ISSUE_NUMBER: 6946
+
+TITLE: [Security] Medium Severity Vulnerability (CVE-2015-2296) in Requests v2.32.3
+
+BODY:
+A potential medium-severity security issue has been identified in the requests library, version 2.32.3, due to indirect implications of https://github.com/advisories/GHSA-pg2w-x9wp-vw92.
+
+The resolve_redirects function in sessions.py in requests 2.1.0 through 2.5.3 allows remote attackers to conduct session fixation attacks via a cookie without a host value in a redirect.
+
+References:
+https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2015-2296
+https://nvd.nist.gov/vuln/detail/CVE-2015-2296
+
+TOP_COMMENT:
+Why are you spamming the issue tracker about something that doesn't affect 2.32 as the vulnerability and advisory clearly indicate this doesn't impact anything greater than 2.6.0?
+
+![Affected versions are <2.6.0](https://github.com/user-attachments/assets/38439edf-c70a-4d2b-89bd-e00f27d5084d)

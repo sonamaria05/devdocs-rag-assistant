@@ -1,0 +1,28 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7375
+ISSUE_NUMBER: 7375
+
+TITLE: Tweak urllib3 version checker
+
+BODY:
+Hello,
+
+Tiny corner case issue: building urllib3 on my side, I append a marker in the version string to distinguish theses builds, eg.: 2.6.3.build1
+
+Would you consider a small change in requests and split the version string the same way it is done for chardet or charset normalizer ? It would prevent the check from failing on the `major, minor, patch = urllib3_version` line.
+
+```diff
+diff --git a/src/requests/__init__.py b/src/requests/__init__.py
+@@ -56,7 +56,7 @@ except ImportError:
+ 
+ 
+ def check_compatibility(urllib3_version, chardet_version, charset_normalizer_version):
+-    urllib3_version = urllib3_version.split(".")
++    urllib3_version = urllib3_version.split(".")[:3]
+     assert urllib3_version != ["dev"]  # Verify urllib3 isn't installed from git.
+ 
+     # Sometimes, urllib3 only reports its version as 16.1.
+```
+
+Regards.
+
+TOP_COMMENT:

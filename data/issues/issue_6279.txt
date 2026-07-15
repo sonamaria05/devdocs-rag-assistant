@@ -1,0 +1,59 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6279
+ISSUE_NUMBER: 6279
+
+TITLE:  HTTPS Request through HTTP Proxy is sent incorrectly when using chunked body
+
+BODY:
+I am using the chunked request body feature (`data=generator`). When defining a HTTP proxy and sending a request to a HTTPS URL, `requests` is trying to perform a TLS handshake with the (HTTP) proxy server, instead of sending a CONNECT request and performing the handshake with the target server through the tunnel. This behaviour prevents the request from completing successfully.
+
+## Expected Result
+
+`requests` should send a CONNECT request to the proxy and negotiate TLS with the target server through the tunnel.
+
+## Actual Result
+
+`requests` tries to negotiate TLS directly with the HTTP proxy server, and fails to do so.
+
+## Reproduction Steps
+
+Run an HTTP proxy on `127.0.0.1:8080` and execute the following code:
+```python
+  import requests
+  
+  def body_generator():
+    yield "test"
+    return
+  
+  requests.post("https://www.google.com/",
+    proxies={"https": "http://127.0.0.1:8080/"},
+    data=body_generator(),
+  )
+```
+
+## More info
+
+The chunked encoding generator feature is implemented in `requests/adapters.py`:
+```python
+try:
+    if not chunked:
+        resp = conn.urlopen(
+            ...
+        )
+
+    # Send the request.
+    else:
+        if hasattr(conn, "proxy_pool"):
+            conn = conn.proxy_pool
+
+        low_conn = conn._get_conn(timeout=DEFAULT_POOL_TIMEOUT)
+
+        try:
+            ... Send request with chunked body ...
+```
+
+In the case of chunked encoding, instead of using `conn.urlopen` to send the request, it uses `conn._get_conn` and sends the request manually.
+It seems like, for some reason, `conn._get_conn` is not handling the proxy correctly.
+
+TOP_COMMENT:
+I can confirm this is still an issue on latest release.
+I filed a duplicate issue (now closed) here: https://github.com/psf/requests/issues/6371

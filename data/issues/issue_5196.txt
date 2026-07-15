@@ -1,0 +1,84 @@
+SOURCE_URL: https://github.com/psf/requests/issues/5196
+ISSUE_NUMBER: 5196
+
+TITLE: Host header is propagated on allow_redirects
+
+BODY:
+## Summary: 
+
+We use a combination of explicit IP addresses and Host header to contact a website explicitly via IPv4 and IPv6. The Host header is propagated in every redirect, which causes problems, as the Host header and the address will not match the visited address anymore. This might cause an infinite redirect loop if a server tries to correct the host with a redirect.
+
+## Example:
+```python
+requests.get('http://40.101.81.152:80', allow_redirects=True, headers={'Host': 'autodiscover.drimmelen.nl', 'random_header': "test"})
+```
+If you debug this request, you'll see that both the random_header and Host are sent with every request. See code below...
+
+## Expected Result
+From the support request i've seen that requests does not explicitly allows navigation between IPv6 or IPv4. This is too bad, but that is not the problem here.
+
+In this case the problem is that the Host header is not overwritten after a redirect. We'd expect the IP(v4 or v6) address be used in the redirect, with the Host url received. If that's not possible, we'd expect the Host be overwritten with the location we're at now, completely ignoring the concept of IPv4 or IPv6 (and just going the default route of underlying network settings).
+
+## Actual Result
+After 30 redirect, the Host was still set to the value specified. This creates a mismatch between the requested address (translated from the url) and the actual url.
+
+The following headers where observed:
+...ccept: */*\r\nConnection: keep-alive\r\nHost: autodiscover.drimmelen.nl\r\nrandom_header: test\r\nCookie: ClientId=3127...
+
+Which means the random_header was progragated correctly... and also the Host header. Propagating the Host header after a redirect is obviously wrong and can cause all kinds of misunderstanding.
+
+## Reproduction Steps
+
+```python
+import requests
+requests.get('http://40.101.81.152:80', allow_redirects=True, headers={'Host': 'autodiscover.drimmelen.nl', 'random_header': "test"})
+```
+
+The code responsible seems to be here:
+https://github.com/psf/requests/blob/3e7d0a873f838e0001f7ac69b1987147128a7b5f/requests/sessions.py#L149
+
+This code blindly copies all kwargs, except a few chosen ones such as content-length (of course). We think Host should be one of the things changed as well to prevent the address and url mismatch on redirects.
+
+## System Information
+
+    $ python -m requests.help
+
+```
+{
+  "chardet": {
+    "version": "3.0.4"
+  },
+  "cryptography": {
+    "version": "2.6.1"
+  },
+  "idna": {
+    "version": "2.8"
+  },
+  "implementation": {
+    "name": "CPython",
+    "version": "3.6.6"
+  },
+  "platform": {
+    "release": "18.0.0",
+    "system": "Darwin"
+  },
+  "pyOpenSSL": {
+    "openssl_version": "1010102f",
+    "version": "19.0.0"
+  },
+  "requests": {
+    "version": "2.22.0"
+  },
+  "system_ssl": {
+    "version": "100020ff"
+  },
+  "urllib3": {
+    "version": "1.25.3"
+  },
+  "using_pyopenssl": true
+}
+```
+
+
+TOP_COMMENT:
+There has been some discussion about this before in #4002.

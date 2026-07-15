@@ -1,0 +1,14 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7511
+ISSUE_NUMBER: 7511
+
+TITLE: <spam>
+
+BODY:
+Automated audit by Truth Auditor.
+
+- README 示例调用了 `timestamp()` 但代码中找不到此函数
+
+---
+*Audited by [Truth Auditor](https://github.com/shunfeng8421/truth-auditor)*
+
+TOP_COMMENT:

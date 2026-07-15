@@ -1,0 +1,17 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6140
+ISSUE_NUMBER: 6140
+
+TITLE: python-requests.org domain suspended.
+
+BODY:
+http://python-requests.org/ is showing:
+
+<img width="824" alt="Screenshot 2022-05-23 at 07 15 12" src="https://user-images.githubusercontent.com/227768/169755158-3c2b0013-b869-4a84-93f3-7bddeabd9548.png">
+
+It's the same case for subdomains, including docs.python-requests.org, which is breaking the building of sphinx documentation which refer to `requests` docs: see https://github.com/brunns/mbtest/runs/6549875114?check_suite_focus=true#step:9:31 for an example.
+
+
+TOP_COMMENT:
+Hi @brunns, thanks for bringing this to our attention. The domain is still owned by Kenneth and the maintainers haven't had access to it in quite some time.
+
+We'll reach out to Kenneth regarding the domain verification. I wanted to quickly confirm though that https://docs.python-requests.org _is_ working for you. I'm still seeing the docs rendered correctly at that subdomain.

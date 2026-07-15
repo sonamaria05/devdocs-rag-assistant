@@ -1,0 +1,34 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6930
+ISSUE_NUMBER: 6930
+
+TITLE: Not able to connect anymore
+
+BODY:
+Since today it ain't able to connect. Yesterday I see it still worked
+Tried to restart and rebuild, but want resolving. Login via the normal app of the solar panels works fine and there is data available of today
+
+
+
+See logging
+
+Getting mqtt data...
+[18:43:24] INFO: null
+[18:43:24] INFO: {"supervisor":"2025.03.4","homeassistant":"2025.4.1","hassos":"15.1","docker":"28.0.4","hostname":"homeassistant","operating_system":"Home Assistant OS 15.1","features":["reboot","shutdown","services","network","hostname","timedate","os_agent","haos","resolved","journal","disk","mount"],"machine":"raspberrypi4-64","arch":"aarch64","state":"running","supported_arch":["aarch64","armv7","armhf"],"supported":true,"channel":"stable","logging":"info","timezone":"Europe/Amsterdam"}
+[18:43:24] INFO: {"supervisor":"2025.03.4","homeassistant":"2025.4.1","hassos":"15.1","docker":"28.0.4","hostname":"homeassistant","operating_system":"Home Assistant OS 15.1","features":["reboot","shutdown","services","network","hostname","timedate","os_agent","haos","resolved","journal","disk","mount"],"machine":"raspberrypi4-64","arch":"aarch64","state":"running","supported_arch":["aarch64","armv7","armhf"],"supported":true,"channel":"stable","logging":"info","timezone":"Europe/Amsterdam"}
+dmslabs - Home Assistant HoyMiles Solar Data Gateway Add-on
+2025-04-08 18:43:25,419 - HoymilesAdd-on - INFO - ********** dmslabs&Cosik Hoymiles Gateway  v.1.4.1
+2025-04-08 18:43:25,419 - HoymilesAdd-on - INFO - Starting up... 2025-04-08 18:43:25
+2025-04-08 18:43:25,420 - HoymilesAdd-on - INFO - Using Internal MQTT Server: core-mosquitto
+2025-04-08 18:43:25,421 - HoymilesAdd-on - INFO - Using Internal MQTT User: addons
+2025-04-08 18:43:25,421 - HoymilesAdd-on.mqttapi.Mqtt - INFO - mqtt.Client 974895be-1498-11f0-9f1e-d83add5f0236
+2025-04-08 18:43:25,421 - HoymilesAdd-on.mqttapi.Mqtt - INFO - Starting MQTT core-mosquitto
+2025-04-08 18:43:25,740 - HoymilesAdd-on.mqttapi.Mqtt - INFO - MQTT connected with result code 0
+2025-04-08 18:43:25,740 - HoymilesAdd-on.mqttapi.Mqtt - INFO - Connected to core-mosquitto
+2025-04-08 18:43:26,426 - HoymilesAdd-on.hoymilesapi.Hoymiles - INFO - Loading: https://global.hoymiles.com/platform/api/gateway/iam/auth_login
+2025-04-08 18:43:27,489 - HoymilesAdd-on.hoymilesapi.Hoymiles - ERROR - Access error: https://global.hoymiles.com/platform/api/gateway/iam/auth_login
+2025-04-08 18:43:27,490 - HoymilesAdd-on.hoymilesapi.Hoymiles - ERROR - Status code: 404Not Found
+2025-04-08 18:43:27,491 - HoymilesAdd-on.hoymilesapi.Hoymiles - ERROR - Wrong user/password 404 Not Found
+2025-04-08 18:43:27,492 - HoymilesAdd-on.hoymilesapi.Hoymiles - ERROR - I can't get access token
+
+TOP_COMMENT:
+This is not the correct place to file this bug. Please reach out to the home assistant project or the library it uses for your solar panel integration 

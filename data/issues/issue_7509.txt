@@ -1,0 +1,9 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7509
+ISSUE_NUMBER: 7509
+
+TITLE: <spam>
+
+BODY:
+Audited by Dep Auditor. Requirements.txt packages: amqp v5.3.1|async-timeout v5.0.1|billiard v4.2.4|blinker v1.9.0|celery v5.6.3
+
+TOP_COMMENT:

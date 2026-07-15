@@ -1,0 +1,25 @@
+SOURCE_URL: https://github.com/psf/requests/issues/7353
+ISSUE_NUMBER: 7353
+
+TITLE: [Docs] No clickable button in other pages can return back to the Home page
+
+BODY:
+## Problem Description
+
+When visiting the [Quickstart](https://requests.readthedocs.io/en/latest/user/quickstart/) page of the Requests documentation, there is currently no clickable button to return to the [Home](https://requests.readthedocs.io/en/latest/) page. This could be resolved if other pages (including Quickstart) featured a logo at the top of the left sidebar that links back to the home page, consistent with the Home page itself.
+
+The cause of this behavior seems to be as follows:
+
+First, in the `html_sidebars` configuration within `conf.py`, the top sidebar template is set to `sidebarintro.html` only for the `index` page. For all other pages, the top template is set to `sidebarlogo.html`:
+
+https://github.com/psf/requests/blob/ef439eb779c1eba7cbdeeeb302b11e1e061b4b7d/docs/conf.py#L174-L184
+
+Currently, the hyperlinked logo is only implemented in `sidebarintro.html`:
+
+https://github.com/psf/requests/blob/ef439eb779c1eba7cbdeeeb302b11e1e061b4b7d/docs/_templates/sidebarintro.html#L1-L5
+
+<img width="600" alt="Image" src="https://github.com/user-attachments/assets/6704c48a-dd61-45b0-9c27-7218079f695f" />
+
+
+TOP_COMMENT:
+Thanks for reporting this, @hwhsu1231! I've added #7354 which should consolidates to a single sidebar template, providing a logo on every page.

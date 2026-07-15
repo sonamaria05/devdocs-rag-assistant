@@ -1,0 +1,48 @@
+SOURCE_URL: https://github.com/psf/requests/issues/6810
+ISSUE_NUMBER: 6810
+
+TITLE: Change auth.py to be used in a FIPS system
+
+BODY:
+<!-- Summary. -->
+
+## Expected Result
+
+Using the requests to perform a HTTPS action is working in a FIPS environment
+ 
+
+<!-- What you expected. -->
+
+## Actual Result
+
+In UNIX environment with fips enabled the MD5 can't be used.
+It provides this error
+
+ValueError: [digital envelope routines: EVP_DigestInit_ex] disabled for FIPS
+
+## Solution
+Apply this patch in auth.py
+
+`
+
+*** 145,151 ****
+                def md5_utf8(x):
+                    if isinstance(x, str):
+                        x = x.encode("utf-8")
+  !                 return hashlib.md5(x).hexdigest()    
+                hash_utf8 = md5_utf8
+            elif _algorithm == "SHA":
+--- 145,151 ----
+                def md5_utf8(x):
+                    if isinstance(x, str):
+                        x = x.encode("utf-8")
+  !                 return hashlib.md5(x,usedforsecurity=False).hexdigest()
+                hash_utf8 = md5_utf8
+            elif _algorithm == "SHA":
+
+`
+
+
+TOP_COMMENT:
+Could I work on this ticket ?
+The `usedforsecurity` parameter is only available in python >= 3.9. Plan is to set `usedforsecurity` to True only if python version >= 3.9.
