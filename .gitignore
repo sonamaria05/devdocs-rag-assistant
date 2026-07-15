@@ -1,5 +1,4 @@
 rag-env/
-storage/
 .env
 __pycache__/
 *.pyc
