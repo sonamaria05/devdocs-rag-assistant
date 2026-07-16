@@ -33,7 +33,7 @@ DATA_DIRS = [
 ]
 
 EMBED_MODEL_NAME = "BAAI/bge-small-en-v1.5"
-GEMINI_MODEL = "gemini-2.5-flash-lite"
+GEMINI_MODEL = "gemini-flash-latest"
 
 TOP_K = 5
 
